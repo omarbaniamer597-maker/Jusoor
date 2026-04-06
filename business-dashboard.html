@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم | Jeser - الشركة</title>
+    
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%236366F1'/><text x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-size='50' font-weight='bold' fill='white'>J</text></svg>">
+    
+    <style>
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+            background: var(--bg-primary);
+        }
+
+        .welcome-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-xl);
+        }
+
+        .welcome-text h1 {
+            font-size: 1.75rem;
+            margin-bottom: var(--space-xs);
+        }
+
+        .welcome-text p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: var(--space-md);
+        }
+
+        .task-card-business {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: var(--space-lg);
+            padding: var(--space-lg);
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--space-md);
+            transition: all var(--transition-normal);
+        }
+
+        .task-card-business:hover {
+            border-color: var(--primary);
+        }
+
+        .task-status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .task-status-badge.open {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .task-status-badge.in_progress {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .task-status-badge.completed {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+        }
+
+        .applicant-card {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            padding: var(--space-md);
+            background: var(--bg-tertiary);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--space-sm);
+        }
+
+        .applicant-info {
+            flex: 1;
+        }
+
+        .applicant-info h4 {
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .applicant-info p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .applicant-match {
+            padding: 6px 12px;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--success);
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="index.html" class="sidebar-logo">
+                    <span class="sidebar-logo-icon">J</span>
+                    <span class="sidebar-logo-text">Jeser</span>
+                </a>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">القائمة الرئيسية</div>
+                    <a href="#" class="nav-item active" data-page="dashboard">
+                        <span class="nav-item-icon">📊</span>
+                        <span class="nav-item-text">لوحة التحكم</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="tasks">
+                        <span class="nav-item-icon">💼</span>
+                        <span class="nav-item-text">مهامي</span>
+                        <span class="nav-item-badge" id="tasksBadge">3</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="applicants">
+                        <span class="nav-item-icon">👥</span>
+                        <span class="nav-item-text">المتقدمين</span>
+                        <span class="nav-item-badge" id="applicantsBadge">12</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="reviews">
+                        <span class="nav-item-icon">⭐</span>
+                        <span class="nav-item-text">التقييمات</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">الحساب</div>
+                    <a href="#" class="nav-item" data-page="profile">
+                        <span class="nav-item-icon">🏢</span>
+                        <span class="nav-item-text">ملف الشركة</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="settings">
+                        <span class="nav-item-icon">⚙️</span>
+                        <span class="nav-item-text">الإعدادات</span>
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-menu" id="userMenu">
+                    <div class="avatar" id="userAvatar">ت</div>
+                    <div class="user-info">
+                        <div class="user-name" id="userName">تك ورك</div>
+                        <div class="user-role">شركة</div>
+                    </div>
+                    <button class="btn btn-ghost btn-sm" id="logoutBtn">خروج</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="dashboard-header">
+                <div class="header-left">
+                    <button class="sidebar-toggle" id="sidebarToggle">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="3" y1="12" x2="21" y2="12"/>
+                            <line x1="3" y1="6" x2="21" y2="6"/>
+                            <line x1="3" y1="18" x2="21" y2="18"/>
+                        </svg>
+                    </button>
+                    <div class="header-search">
+                        <span class="header-search-icon">🔍</span>
+                        <input type="text" placeholder="ابحث...">
+                    </div>
+                </div>
+
+                <div class="header-right">
+                    <button class="lang-toggle" id="langToggle">
+                        <span id="langEmoji">🇸🇦</span>
+                        <span id="langName">العربية</span>
+                    </button>
+                    <button class="header-btn" id="notificationsBtn">
+                        🔔
+                        <span class="badge" style="background: var(--error);">5</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <!-- Dashboard Page -->
+                <section class="page" id="dashboard-page">
+                    <div class="welcome-header">
+                        <div class="welcome-text">
+                            <h1>مرحباً، <span id="welcomeName">تك ورك</span> 👋</h1>
+                            <p>لديك <strong>12</strong> متقدم جديد على مهامك</p>
+                        </div>
+                        <div class="quick-actions">
+                            <button class="btn btn-primary" id="postTaskBtn">
+                                <span>+</span> نشر مهمة جديدة
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Stats Row -->
+                    <div class="stats-row">
+                        <div class="stat-card">
+                            <div class="stat-card-header">
+                                <div class="stat-card-icon blue">💼</div>
+                            </div>
+                            <div class="stat-card-value" id="statPosted">3</div>
+                            <div class="stat-card-label">مهام منشورة</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-header">
+                                <div class="stat-card-icon green">👥</div>
+                            </div>
+                            <div class="stat-card-value" id="statApplicants">12</div>
+                            <div class="stat-card-label">متقدمين</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-header">
+                                <div class="stat-card-icon purple">✓</div>
+                            </div>
+                            <div class="stat-card-value" id="statCompleted">8</div>
+                            <div class="stat-card-label">مهام مكتملة</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-header">
+                                <div class="stat-card-icon orange">⭐</div>
+                            </div>
+                            <div class="stat-card-value" id="statRating">4.6</div>
+                            <div class="stat-card-label">تقييمك</div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Applicants -->
+                    <section class="tasks-section">
+                        <div class="section-header">
+                            <h2 class="section-title">👥 آخر المتقدمين</h2>
+                            <a href="#" class="btn btn-ghost btn-sm" onclick="showPage('applicants')">عرض الكل</a>
+                        </div>
+
+                        <div id="recentApplicants">
+                            <!-- Will be rendered -->
+                        </div>
+                    </section>
+
+                    <!-- Active Tasks -->
+                    <section class="tasks-section">
+                        <div class="section-header">
+                            <h2 class="section-title">💼 المهام النشطة</h2>
+                        </div>
+
+                        <div id="activeTasks">
+                            <!-- Will be rendered -->
+                        </div>
+                    </section>
+                </section>
+
+                <!-- Tasks Page -->
+                <section class="page hidden" id="tasks-page">
+                    <div class="page-header">
+                        <h1 class="page-title">مهامي</h1>
+                        <p class="page-subtitle">إدارة المهام المنشورة وتتبع حالتها</p>
+                    </div>
+
+                    <button class="btn btn-primary mb-lg" id="postTaskBtn2">
+                        <span>+</span> نشر مهمة جديدة
+                    </button>
+
+                    <div id="myTasks">
+                        <!-- Will be rendered -->
+                    </div>
+                </section>
+
+                <!-- Applicants Page -->
+                <section class="page hidden" id="applicants-page">
+                    <div class="page-header">
+                        <h1 class="page-title">المتقدمين</h1>
+                        <p class="page-subtitle">راجع المتقدمين واختر الأنسب</p>
+                    </div>
+
+                    <div class="tabs">
+                        <button class="tab active" data-tab="all">الكل</button>
+                        <button class="tab" data-tab="new">جديد</button>
+                        <button class="tab" data-tab="reviewed">تمت المراجعة</button>
+                    </div>
+
+                    <div id="allApplicants">
+                        <!-- Will be rendered -->
+                    </div>
+                </section>
+
+                <!-- Profile Page -->
+                <section class="page hidden" id="profile-page">
+                    <div class="page-header">
+                        <h1 class="page-title">ملف الشركة</h1>
+                    </div>
+
+                    <div class="card" style="max-width: 800px;">
+                        <form id="companyForm">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">اسم الشركة</label>
+                                    <input type="text" class="form-input" id="companyName" value="تك ورك">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">البريد الإلكتروني</label>
+                                    <input type="email" class="form-input" value="info@techwork.com" readonly>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">الموقع الإلكتروني</label>
+                                <input type="url" class="form-input" id="companyWebsite" value="https://techwork.com">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">نبذة عن الشركة</label>
+                                <textarea class="form-textarea" rows="4" id="companyDesc">شركة ناشئة متخصصة في تطوير تطبيقات الويب والموبايل.</textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">حفظ التغييرات</button>
+                        </form>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Post Task Modal -->
+    <div class="modal-overlay hidden" id="postTaskModal">
+        <div class="modal" style="max-width: 700px;">
+            <div class="modal-header">
+                <h3>نشر مهمة جديدة</h3>
+                <button class="modal-close" id="closePostModal">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">عنوان المهمة</label>
+                    <input type="text" class="form-input" id="taskTitle" placeholder="مثال: تصميم واجهة تطبيق">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">وصف المهمة</label>
+                    <textarea class="form-textarea" id="taskDescription" rows="4" 
+                              placeholder="اشرح المهمة بالتفصيل..."></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">الميزانية ($)</label>
+                        <input type="number" class="form-input" id="taskBudget" placeholder="200">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">المدة</label>
+                        <select class="form-input" id="taskDuration">
+                            <option value="1-week">أسبوع واحد</option>
+                            <option value="2-weeks">أسبوعان</option>
+                            <option value="3-weeks">3 أسابيع</option>
+                            <option value="4-weeks">4 أسابيع</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">المهارات المطلوبة</label>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                        <label class="tag" style="cursor: pointer;">
+                            <input type="checkbox" name="skills" value="JavaScript" style="display: none;">
+                            JavaScript
+                        </label>
+                        <label class="tag" style="cursor: pointer;">
+                            <input type="checkbox" name="skills" value="React" style="display: none;">
+                            React
+                        </label>
+                        <label class="tag" style="cursor: pointer;">
+                            <input type="checkbox" name="skills" value="Python" style="display: none;">
+                            Python
+                        </label>
+                        <label class="tag" style="cursor: pointer;">
+                            <input type="checkbox" name="skills" value="UI/UX" style="display: none;">
+                            UI/UX
+                        </label>
+                        <label class="tag" style="cursor: pointer;">
+                            <input type="checkbox" name="skills" value="Figma" style="display: none;">
+                            Figma
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" id="cancelPost">إلغاء</button>
+                <button class="btn btn-primary" id="submitTask">نشر المهمة</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import authHandler from './shared/auth-handler.js';
+        import i18n from './js/i18n.js';
+        import { showToast, showLoading } from './shared/ui.js';
+
+        // Check auth
+        const user = authHandler.getCurrentUser();
+        if (!user || user.type !== 'business') {
+            window.location.href = 'login.html';
+        }
+
+        // Sample data
+        const sampleApplicants = [
+            { id: 1, name: 'أحمد محمد', skills: ['JavaScript', 'React', 'UI/UX'], university: 'الجامعة الأردنية', matchPercentage: 92, taskTitle: 'تصميم واجهة تطبيق' },
+            { id: 2, name: 'سارة علي', skills: ['Figma', 'UI/UX', 'Prototyping'], university: 'الجامعة الأمريكية', matchPercentage: 85, taskTitle: 'تصميم واجهة تطبيق' },
+            { id: 3, name: 'خالد عمر', skills: ['React', 'JavaScript', 'Node.js'], university: 'جامعة الملك سعود', matchPercentage: 78, taskTitle: 'تطوير موقع ويب' }
+        ];
+
+        const sampleTasks = [
+            { id: 1, title: 'تصميم واجهة تطبيق موبايل', status: 'open', applicants: 5, budget: 200, duration: '2 weeks' },
+            { id: 2, title: 'تطوير موقع ويب ب React', status: 'in_progress', applicants: 3, budget: 350, duration: '3 weeks' },
+            { id: 3, title: 'تحليل بيانات', status: 'completed', applicants: 8, budget: 150, duration: '1 week' }
+        ];
+
+        function initDashboard() {
+            if (user) {
+                document.getElementById('userName').textContent = user.companyName || 'شركة';
+                document.getElementById('welcomeName').textContent = user.companyName?.split(' ')[0] || 'شركة';
+                document.getElementById('userAvatar').textContent = (user.companyName || 'ت')[0];
+            }
+
+            renderApplicants();
+            renderTasks();
+        }
+
+        function renderApplicants() {
+            const container = document.getElementById('recentApplicants');
+            container.innerHTML = sampleApplicants.map(app => `
+                <div class="applicant-card">
+                    <div class="avatar">${app.name[0]}</div>
+                    <div class="applicant-info">
+                        <h4>${app.name}</h4>
+                        <p>${app.university} • ${app.skills.slice(0, 3).join(', ')}</p>
+                    </div>
+                    <span class="applicant-match">${app.matchPercentage}%</span>
+                    <div class="flex gap-sm">
+                        <button class="btn btn-success btn-sm" onclick="acceptApplicant(${app.id})">قبول</button>
+                        <button class="btn btn-ghost btn-sm" onclick="rejectApplicant(${app.id})">رفض</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderTasks() {
+            const activeTasks = document.getElementById('activeTasks');
+            activeTasks.innerHTML = sampleTasks.map(task => `
+                <div class="task-card-business">
+                    <div>
+                        <div class="flex items-center gap-md mb-sm">
+                            <h3 class="task-title" style="margin: 0;">${task.title}</h3>
+                            <span class="task-status-badge ${task.status}">${getStatusText(task.status)}</span>
+                        </div>
+                        <div class="task-meta">
+                            <span class="task-meta-item">💰 ${task.budget}$</span>
+                            <span class="task-meta-item">⏱️ ${task.duration}</span>
+                            <span class="task-meta-item">👥 ${task.applicants} متقدمين</span>
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" onclick="showApplicants('${task.id}')">عرض المتقدمين</button>
+                </div>
+            `).join('');
+
+            const myTasks = document.getElementById('myTasks');
+            myTasks.innerHTML = activeTasks.innerHTML;
+        }
+
+        function getStatusText(status) {
+            const texts = { open: 'متاح', in_progress: 'قيد التنفيذ', completed: 'مكتمل' };
+            return texts[status] || status;
+        }
+
+        window.acceptApplicant = function(id) {
+            const applicantCard = document.querySelector(`[onclick="acceptApplicant(${id})"]`).closest('.applicant-card');
+            if (applicantCard) {
+                applicantCard.remove();
+            }
+            showToast('تم قبول المتقدم بنجاح', 'success');
+        };
+
+        window.rejectApplicant = function(id) {
+            const applicantCard = document.querySelector(`[onclick="rejectApplicant(${id})"]`).closest('.applicant-card');
+            if (applicantCard) {
+                applicantCard.remove();
+            }
+            showToast('تم رفض المتقدم', 'info');
+        };
+
+        window.showApplicants = function(taskId) {
+            showPage('applicants');
+        };
+
+        // Notifications button
+        document.getElementById('notificationsBtn').addEventListener('click', () => {
+            showToast('لديك 5 إشعارات جديدة', 'info');
+        });
+
+        // Applicants tabs
+        document.querySelectorAll('#applicants-page .tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('#applicants-page .tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                const status = tab.dataset.tab;
+                // Filter applicants based on status
+                showToast(`عرض المتقدمين: ${status}`, 'info');
+            });
+        });
+
+        // Navigation
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                const page = item.dataset.page;
+                showPage(page);
+            });
+        });
+
+        function showPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`${page}-page`)?.classList.remove('hidden');
+            
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.toggle('active', item.dataset.page === page);
+            });
+        }
+
+        // Sidebar toggle
+        document.getElementById('sidebarToggle').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('collapsed');
+        });
+
+        // Language toggle
+        document.getElementById('langToggle').addEventListener('click', () => {
+            i18n.toggleLang();
+            document.getElementById('langEmoji').textContent = i18n.getLangEmoji();
+            document.getElementById('langName').textContent = i18n.getLangName();
+        });
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            authHandler.logout();
+        });
+
+        // Post task modal
+        const postModal = document.getElementById('postTaskModal');
+        document.getElementById('postTaskBtn').addEventListener('click', () => {
+            postModal.classList.remove('hidden');
+        });
+        document.getElementById('postTaskBtn2')?.addEventListener('click', () => {
+            postModal.classList.remove('hidden');
+        });
+
+        document.getElementById('closePostModal').addEventListener('click', () => {
+            postModal.classList.add('hidden');
+        });
+
+        document.getElementById('cancelPost').addEventListener('click', () => {
+            postModal.classList.add('hidden');
+        });
+
+        document.getElementById('submitTask').addEventListener('click', async () => {
+            const title = document.getElementById('taskTitle').value;
+            if (!title.trim()) {
+                showToast('يرجى إدخال عنوان المهمة', 'warning');
+                return;
+            }
+
+            const skills = Array.from(document.querySelectorAll('input[name="skills"]:checked')).map(c => c.value);
+            if (skills.length === 0) {
+                showToast('يرجى اختيار مهارات المطلوبة', 'warning');
+                return;
+            }
+
+            showLoading(true, 'جاري النشر...');
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            showLoading(false);
+
+            postModal.classList.add('hidden');
+            showToast('تم نشر المهمة بنجاح!', 'success');
+        });
+
+        // Skill tags toggle
+        document.querySelectorAll('label.tag').forEach(label => {
+            label.addEventListener('click', () => {
+                label.classList.toggle('tag-selected');
+                const checkbox = label.querySelector('input[type="checkbox"]');
+                if (checkbox) {
+                    checkbox.checked = !checkbox.checked;
+                }
+            });
+        });
+
+        // Profile form
+        document.getElementById('companyForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const companyName = document.getElementById('companyName').value;
+            const companyWebsite = document.getElementById('companyWebsite').value;
+            const companyDesc = document.getElementById('companyDesc').value;
+            
+            try {
+                showLoading(true, 'جاري الحفظ...');
+                await authHandler.updateProfile({ companyName, website: companyWebsite, description: companyDesc });
+                showLoading(false);
+                showToast('تم حفظ التغييرات بنجاح', 'success');
+            } catch (error) {
+                showLoading(false);
+                showToast(error.message, 'error');
+            }
+        });
+
+        // Initialize
+        initDashboard();
+    </script>
+</body>
+</html>

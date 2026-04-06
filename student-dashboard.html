@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم | Jeser - الطالب</title>
+    
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%236366F1'/><text x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-size='50' font-weight='bold' fill='white'>J</text></svg>">
+    
+    <style>
+        /* Dashboard specific overrides */
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+            background: var(--bg-primary);
+        }
+
+        .welcome-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-xl);
+        }
+
+        .welcome-text h1 {
+            font-size: 1.75rem;
+            margin-bottom: var(--space-xs);
+        }
+
+        .welcome-text p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: var(--space-md);
+        }
+
+        /* Task match indicator */
+        .task-match-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: var(--radius-full);
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--success);
+        }
+
+        .task-match-badge.high { background: rgba(16, 185, 129, 0.15); }
+        .task-match-badge.medium { background: rgba(245, 158, 11, 0.15); color: var(--warning); }
+        .task-match-badge.low { background: rgba(239, 68, 68, 0.15); color: var(--error); }
+
+        /* Application status */
+        .application-status {
+            padding: 6px 12px;
+            border-radius: var(--radius-full);
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .application-status.pending {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .application-status.accepted {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .application-status.rejected {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error);
+        }
+
+        /* Skills tags */
+        .skill-tag {
+            display: inline-block;
+            padding: 4px 10px;
+            background: var(--bg-tertiary);
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin: 2px;
+        }
+
+        .skill-tag.required {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary-light);
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="index.html" class="sidebar-logo">
+                    <span class="sidebar-logo-icon">J</span>
+                    <span class="sidebar-logo-text">Jeser</span>
+                </a>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">القائمة الرئيسية</div>
+                    <a href="#" class="nav-item active" data-page="dashboard">
+                        <span class="nav-item-icon">📊</span>
+                        <span class="nav-item-text">لوحة التحكم</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="tasks">
+                        <span class="nav-item-icon">💼</span>
+                        <span class="nav-item-text">المهام المتاحة</span>
+                        <span class="nav-item-badge" id="newTasksBadge">5</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="applications">
+                        <span class="nav-item-icon">📋</span>
+                        <span class="nav-item-text">طلباتي</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="certificates">
+                        <span class="nav-item-icon">📜</span>
+                        <span class="nav-item-text">شهاداتي</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">الحساب</div>
+                    <a href="#" class="nav-item" data-page="profile">
+                        <span class="nav-item-icon">👤</span>
+                        <span class="nav-item-text">ملفي الشخصي</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="settings">
+                        <span class="nav-item-icon">⚙️</span>
+                        <span class="nav-item-text">الإعدادات</span>
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-menu" id="userMenu">
+                    <div class="avatar" id="userAvatar">أ</div>
+                    <div class="user-info">
+                        <div class="user-name" id="userName">أحمد محمد</div>
+                        <div class="user-role">طالب</div>
+                    </div>
+                    <button class="btn btn-ghost btn-sm" id="logoutBtn">خروج</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="dashboard-header">
+                <div class="header-left">
+                    <button class="sidebar-toggle" id="sidebarToggle">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="3" y1="12" x2="21" y2="12"/>
+                            <line x1="3" y1="6" x2="21" y2="6"/>
+                            <line x1="3" y1="18" x2="21" y2="18"/>
+                        </svg>
+                    </button>
+                    <div class="header-search">
+                        <span class="header-search-icon">🔍</span>
+                        <input type="text" placeholder="ابحث عن مهمة..." id="searchInput">
+                    </div>
+                </div>
+
+                <div class="header-right">
+                    <button class="lang-toggle" id="langToggle">
+                        <span id="langEmoji">🇸🇦</span>
+                        <span id="langName">العربية</span>
+                    </button>
+                    <button class="header-btn" id="notificationsBtn">
+                        🔔
+                        <span class="badge" style="background: var(--error);">3</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <!-- Dashboard Page -->
+                <section class="page" id="dashboard-page">
+                    <div class="welcome-header">
+                        <div class="welcome-text">
+                            <h1>مرحباً، <span id="welcomeName">أحمد</span> 👋</h1>
+                            <p>لديك <strong id="availableTasksCount">5</strong> مهمة جديدة تناسب مهاراتك</p>
+                        </div>
+                        <div class="quick-actions">
+                            <a href="#" class="btn btn-primary" id="findTasksBtn">
+                                <span>🔍</span> ابحث عن مهام
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Stats Row -->
+                    <div class="stats-row">
+                        <div class="stat-card">
+                            <div class="stat-card-header">
+                                <div class="stat-card-icon blue">📊</div>
+                                <span class="stat-card-change up">+12%</span>
+                            </div>
+                            <div class="stat-card-value" id="statApplied">8</div>
+                            <div class="stat-card-label">مهمة تم التقديم عليها</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-header">
+                                <div class="stat-card-icon green">✓</div>
+                                <span class="stat-card-change up">+3</span>
+                            </div>
+                            <div class="stat-card-value" id="statCompleted">5</div>
+                            <div class="stat-card-label">مهمة مكتملة</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-header">
+                                <div class="stat-card-icon purple">⭐</div>
+                            </div>
+                            <div class="stat-card-value" id="statRating">4.8</div>
+                            <div class="stat-card-label">تقييمي</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-header">
+                                <div class="stat-card-icon orange">💰</div>
+                            </div>
+                            <div class="stat-card-value" id="statEarnings">$450</div>
+                            <div class="stat-card-label">أرباحي</div>
+                        </div>
+                    </div>
+
+                    <!-- Matched Tasks -->
+                    <section class="tasks-section">
+                        <div class="section-header">
+                            <h2 class="section-title">🔗 مهام مطابقة لمهاراتك</h2>
+                            <a href="#" class="btn btn-ghost btn-sm">عرض الكل</a>
+                        </div>
+
+                        <div class="tasks-grid" id="matchedTasksList">
+                            <!-- Tasks will be loaded here -->
+                        </div>
+                    </section>
+
+                    <!-- Recent Applications -->
+                    <section class="tasks-section">
+                        <div class="section-header">
+                            <h2 class="section-title">📋 آخر الطلبات</h2>
+                        </div>
+
+                        <div class="applications-list" id="recentApplications">
+                            <!-- Applications will be loaded here -->
+                        </div>
+                    </section>
+                </section>
+
+                <!-- Tasks Page -->
+                <section class="page hidden" id="tasks-page">
+                    <div class="page-header">
+                        <h1 class="page-title">المهام المتاحة</h1>
+                        <p class="page-subtitle">تصفح جميع المهام وقدم على ما يناسبك</p>
+                    </div>
+
+                    <div class="filter-bar">
+                        <select class="filter-select" id="skillFilter">
+                            <option value="">جميع المهارات</option>
+                            <option value="JavaScript">JavaScript</option>
+                            <option value="React">React</option>
+                            <option value="Python">Python</option>
+                            <option value="UI/UX">UI/UX</option>
+                            <option value="Figma">Figma</option>
+                        </select>
+                        <select class="filter-select" id="durationFilter">
+                            <option value="">المدة</option>
+                            <option value="1-week">أسبوع</option>
+                            <option value="2-weeks">أسبوعان</option>
+                            <option value="3-weeks">3 أسابيع</option>
+                            <option value="4-weeks">4 أسابيع</option>
+                        </select>
+                        <select class="filter-select" id="budgetFilter">
+                            <option value="">الميزانية</option>
+                            <option value="0-100">$0 - $100</option>
+                            <option value="100-300">$100 - $300</option>
+                            <option value="300-500">$300 - $500</option>
+                            <option value="500+">$500+</option>
+                        </select>
+                    </div>
+
+                    <div class="tasks-grid" id="allTasksList">
+                        <!-- All tasks will be loaded here -->
+                    </div>
+                </section>
+
+                <!-- Applications Page -->
+                <section class="page hidden" id="applications-page">
+                    <div class="page-header">
+                        <h1 class="page-title">طلباتي</h1>
+                        <p class="page-subtitle">تابع حالة طلباتك المقدمة</p>
+                    </div>
+
+                    <div class="tabs">
+                        <button class="tab active" data-tab="all">الكل</button>
+                        <button class="tab" data-tab="pending">قيد المراجعة</button>
+                        <button class="tab" data-tab="accepted">مقبول</button>
+                        <button class="tab" data-tab="rejected">مرفوض</button>
+                    </div>
+
+                    <div class="applications-list" id="applicationsList">
+                        <!-- Applications will be loaded here -->
+                    </div>
+                </section>
+
+                <!-- Certificates Page -->
+                <section class="page hidden" id="certificates-page">
+                    <div class="page-header">
+                        <h1 class="page-title">شهاداتي</h1>
+                        <p class="page-subtitle">شهاداتك الرقمية من المهام المكتملة</p>
+                    </div>
+
+                    <div class="certificates-grid" id="certificatesList">
+                        <!-- Certificates will be loaded here -->
+                    </div>
+                </section>
+
+                <!-- Profile Page -->
+                <section class="page hidden" id="profile-page">
+                    <div class="page-header">
+                        <h1 class="page-title">ملفي الشخصي</h1>
+                    </div>
+
+                    <div class="card" style="max-width: 800px;">
+                        <form id="profileForm">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">الاسم</label>
+                                    <input type="text" class="form-input" id="profileName" value="أحمد محمد">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">البريد الإلكتروني</label>
+                                    <input type="email" class="form-input" id="profileEmail" value="ahmed@university.edu" readonly>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">الجامعة</label>
+                                    <input type="text" class="form-input" id="profileUniversity" value="الجامعة الأردنية">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">التخصص</label>
+                                    <input type="text" class="form-input" id="profileMajor" value="علوم الحاسوب">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">نبذة عني</label>
+                                <textarea class="form-textarea" id="profileBio" rows="4">طالب متحمس للتعلم والتطوير، أبحث عن فرص实践经验 لبناء سيرتي الذاتية.</textarea>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">المهارات</label>
+                                <div id="profileSkills">
+                                    <span class="skill-tag">JavaScript</span>
+                                    <span class="skill-tag">React</span>
+                                    <span class="skill-tag">UI/UX</span>
+                                    <span class="skill-tag">Figma</span>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">حفظ التغييرات</button>
+                        </form>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Apply Modal -->
+    <div class="modal-overlay hidden" id="applyModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>التقدم للمهمة</h3>
+                <button class="modal-close" id="closeApplyModal">×</button>
+            </div>
+            <div class="modal-body">
+                <h4 id="applyTaskTitle"></h4>
+                <p class="text-secondary mb-lg" id="applyTaskCompany"></p>
+                
+                <div class="form-group">
+                    <label class="form-label">خطاب التغطية</label>
+                    <textarea class="form-textarea" id="coverLetter" rows="5" 
+                              placeholder="اكتب لماذا أنت مناسب لهذه المهمة..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" id="cancelApply">إلغاء</button>
+                <button class="btn btn-primary" id="submitApply">تقدم الآن</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import authHandler from './shared/auth-handler.js';
+        import firebaseDB from './shared/firebase.js';
+        import { calculateMatch } from './shared/matching-algorithm.js';
+        import i18n from './js/i18n.js';
+        import { showToast, showLoading } from './shared/ui.js';
+
+        // Check auth
+        const user = authHandler.getCurrentUser();
+        if (!user || user.type !== 'student') {
+            window.location.href = 'login.html';
+        }
+
+        // Sample data for demo
+        const sampleTasks = [
+            {
+                id: 'task1',
+                title: 'تصميم واجهة مستخدم لتطبيق موبايل',
+                companyName: 'تك ورك',
+                budget: 200,
+                duration: '2 weeks',
+                requiredSkills: ['UI/UX', 'Figma', 'Prototyping'],
+                applicantsCount: 5,
+                description: 'نحتاج مصمم UI/UX لتصميم واجهة تطبيق موبايل.'
+            },
+            {
+                id: 'task2',
+                title: 'تطوير موقع ويب ب React',
+                companyName: 'ستارت أب هب',
+                budget: 350,
+                duration: '3 weeks',
+                requiredSkills: ['React', 'JavaScript', 'CSS'],
+                applicantsCount: 3,
+                description: 'موقع ويب تفاعلي ب React.'
+            },
+            {
+                id: 'task3',
+                title: 'تحليل بيانات مع Python',
+                companyName: 'داتا تحليل',
+                budget: 150,
+                duration: '1 week',
+                requiredSkills: ['Python', 'Data Analysis', 'Pandas'],
+                applicantsCount: 8,
+                description: 'تحليل مجموعة بيانات وتقديم تقرير.'
+            }
+        ];
+
+        const sampleStudentSkills = ['JavaScript', 'React', 'UI/UX', 'Figma'];
+
+        // Initialize
+        function initDashboard() {
+            if (user) {
+                document.getElementById('userName').textContent = user.name || 'طالب';
+                document.getElementById('welcomeName').textContent = user.name?.split(' ')[0] || 'طالب';
+                document.getElementById('userAvatar').textContent = (user.name || 'أ')[0];
+            }
+
+            renderMatchedTasks();
+            renderRecentApplications();
+            updateStats();
+        }
+
+        function renderMatchedTasks() {
+            const container = document.getElementById('matchedTasksList');
+            const matchedTasks = sampleTasks.map(task => {
+                const match = calculateMatch(sampleStudentSkills, task.requiredSkills, 70);
+                return { ...task, match };
+            }).filter(t => t.match.isEligible).sort((a, b) => b.match.finalScore - a.match.finalScore);
+
+            document.getElementById('availableTasksCount').textContent = matchedTasks.length;
+            document.getElementById('newTasksBadge').textContent = matchedTasks.length;
+
+            container.innerHTML = matchedTasks.map(task => `
+                <div class="task-card">
+                    <div>
+                        <div class="task-header">
+                            <div class="task-logo">🏢</div>
+                            <div class="task-info">
+                                <h3 class="task-title">${task.title}</h3>
+                                <p class="task-company">${task.companyName}</p>
+                            </div>
+                        </div>
+                        <div class="task-meta">
+                            <span class="task-meta-item">💰 ${task.budget}$</span>
+                            <span class="task-meta-item">⏱️ ${task.duration}</span>
+                            <span class="task-meta-item">👥 ${task.applicantsCount} مقدمين</span>
+                        </div>
+                        <div class="task-skills">
+                            ${task.requiredSkills.map(s => `<span class="task-skill ${s === 'UI/UX' || s === 'Figma' ? 'required' : ''}">${s}</span>`).join('')}
+                        </div>
+                    </div>
+                    <div class="task-actions">
+                        <div class="task-match">
+                            <span class="match-percentage">${task.match.matchPercentage}%</span>
+                            <span class="match-label">تطابق</span>
+                        </div>
+                        <button class="btn btn-primary btn-sm" onclick="openApplyModal('${task.id}')">تقدم</button>
+                    </div>
+                </div>
+            `).join('');
+
+            if (matchedTasks.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔍</div>
+                        <h3>لا توجد مهام مطابقة</h3>
+                        <p>أكمل ملفك الشخصي لإضافة مهاراتك وزيادة فرص المطابقة</p>
+                        <a href="#" class="btn btn-primary" onclick="showPage('profile')">أكمل الملف الشخصي</a>
+                    </div>
+                `;
+            }
+        }
+
+        function renderRecentApplications() {
+            const container = document.getElementById('recentApplications');
+            const applications = [
+                { id: 1, taskTitle: 'تصميم واجهة تطبيق موبايل', company: 'تك ورك', matchPercentage: 85, status: 'pending' },
+                { id: 2, taskTitle: 'تطوير موقع ويب ب React', company: 'ستارت أب هب', matchPercentage: 92, status: 'accepted' },
+                { id: 3, taskTitle: 'تحليل بيانات مع Python', company: 'داتا تحليل', matchPercentage: 45, status: 'rejected' }
+            ];
+
+            container.innerHTML = applications.map(app => `
+                <div class="application-item">
+                    <div class="avatar">${app.company[0]}</div>
+                    <div class="application-info">
+                        <h4>${app.taskTitle}</h4>
+                        <p>${app.company}</p>
+                    </div>
+                    <span class="application-match">${app.matchPercentage}% تطابق</span>
+                    <span class="application-status ${app.status}">${getStatusText(app.status)}</span>
+                </div>
+            `).join('');
+        }
+
+        function getStatusText(status) {
+            const texts = { pending: 'قيد المراجعة', accepted: 'مقبول', rejected: 'مرفوض' };
+            return texts[status] || status;
+        }
+
+        function updateStats() {
+            // Update with real user data if available
+            if (user) {
+                document.getElementById('statRating').textContent = user.rating?.toFixed(1) || '0.0';
+            }
+        }
+
+        // Find tasks button
+        document.getElementById('findTasksBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            showPage('tasks');
+        });
+
+        // Notifications button
+        document.getElementById('notificationsBtn').addEventListener('click', () => {
+            showToast('لا توجد إشعارات جديدة', 'info');
+        });
+
+        // Search input
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            // Filter tasks based on search query
+            const taskCards = document.querySelectorAll('#matchedTasksList .task-card, #allTasksList .task-card');
+            taskCards.forEach(card => {
+                const title = card.querySelector('.task-title')?.textContent.toLowerCase() || '';
+                const company = card.querySelector('.task-company')?.textContent.toLowerCase() || '';
+                const skills = Array.from(card.querySelectorAll('.task-skill')).map(s => s.textContent.toLowerCase()).join(' ');
+                
+                const matches = title.includes(query) || company.includes(query) || skills.includes(query);
+                card.style.display = matches ? 'block' : 'none';
+            });
+        });
+
+        // Filters
+        document.getElementById('skillFilter').addEventListener('change', filterTasks);
+        document.getElementById('durationFilter').addEventListener('change', filterTasks);
+        document.getElementById('budgetFilter').addEventListener('change', filterTasks);
+
+        function filterTasks() {
+            const skillFilter = document.getElementById('skillFilter').value;
+            const durationFilter = document.getElementById('durationFilter').value;
+            const budgetFilter = document.getElementById('budgetFilter').value;
+            
+            const taskCards = document.querySelectorAll('#allTasksList .task-card');
+            taskCards.forEach(card => {
+                let show = true;
+                
+                if (skillFilter) {
+                    const skills = Array.from(card.querySelectorAll('.task-skill')).map(s => s.textContent);
+                    show = show && skills.some(skill => skill.includes(skillFilter));
+                }
+                
+                if (durationFilter) {
+                    const duration = card.querySelector('.task-meta-item:nth-child(2)')?.textContent || '';
+                    show = show && duration.includes(durationFilter);
+                }
+                
+                if (budgetFilter) {
+                    const budget = parseInt(card.querySelector('.task-meta-item:first-child')?.textContent.replace('$', '') || '0');
+                    switch (budgetFilter) {
+                        case '0-100': show = show && budget >= 0 && budget <= 100; break;
+                        case '100-300': show = show && budget >= 100 && budget <= 300; break;
+                        case '300-500': show = show && budget >= 300 && budget <= 500; break;
+                        case '500+': show = show && budget >= 500; break;
+                    }
+                }
+                
+                card.style.display = show ? 'block' : 'none';
+            });
+        }
+
+        // Applications tabs
+        document.querySelectorAll('#applications-page .tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('#applications-page .tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                const status = tab.dataset.tab;
+                const applications = document.querySelectorAll('#applicationsList .application-item');
+                applications.forEach(app => {
+                    if (status === 'all') {
+                        app.style.display = 'flex';
+                    } else {
+                        const appStatus = app.querySelector('.application-status').classList.contains(status);
+                        app.style.display = appStatus ? 'flex' : 'none';
+                    }
+                });
+            });
+        });
+
+        // Navigation
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                const page = item.dataset.page;
+                showPage(page);
+            });
+        });
+
+        function showPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`${page}-page`)?.classList.remove('hidden');
+            
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.toggle('active', item.dataset.page === page);
+            });
+        }
+
+        // Sidebar toggle
+        document.getElementById('sidebarToggle').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('collapsed');
+        });
+
+        // Language toggle
+        document.getElementById('langToggle').addEventListener('click', () => {
+            i18n.toggleLang();
+            document.getElementById('langEmoji').textContent = i18n.getLangEmoji();
+            document.getElementById('langName').textContent = i18n.getLangName();
+        });
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            authHandler.logout();
+        });
+
+        // Apply modal
+        window.openApplyModal = function(taskId) {
+            const task = sampleTasks.find(t => t.id === taskId);
+            if (task) {
+                document.getElementById('applyTaskTitle').textContent = task.title;
+                document.getElementById('applyTaskCompany').textContent = task.companyName;
+                document.getElementById('applyModal').classList.remove('hidden');
+            }
+        };
+
+        document.getElementById('closeApplyModal').addEventListener('click', () => {
+            document.getElementById('applyModal').classList.add('hidden');
+        });
+
+        document.getElementById('cancelApply').addEventListener('click', () => {
+            document.getElementById('applyModal').classList.add('hidden');
+        });
+
+        document.getElementById('submitApply').addEventListener('click', async () => {
+            const coverLetter = document.getElementById('coverLetter').value;
+            if (!coverLetter.trim()) {
+                showToast('يرجى كتابة خطاب التغطية', 'warning');
+                return;
+            }
+            
+            showLoading(true, 'جاري الإرسال...');
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            showLoading(false);
+            
+            document.getElementById('applyModal').classList.add('hidden');
+            showToast('تم إرسال طلبك بنجاح!', 'success');
+            
+            renderRecentApplications();
+        });
+
+        // Profile form
+        document.getElementById('profileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('profileName').value;
+            const university = document.getElementById('profileUniversity').value;
+            const major = document.getElementById('profileMajor').value;
+            const bio = document.getElementById('profileBio').value;
+            
+            try {
+                showLoading(true, 'جاري الحفظ...');
+                await authHandler.updateProfile({ name, university, major, bio });
+                showLoading(false);
+                showToast('تم حفظ التغييرات بنجاح', 'success');
+            } catch (error) {
+                showLoading(false);
+                showToast(error.message, 'error');
+            }
+        });
+
+        // Initialize
+        initDashboard();
+    </script>
+</body>
+</html>

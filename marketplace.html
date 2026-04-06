@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سوق المهام | Jeser</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/landing.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%236366F1'/><text x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-size='50' font-weight='bold' fill='white'>J</text></svg>">
+    <style>
+        .marketplace-header {
+            padding: 60px 0 40px;
+            text-align: center;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(16, 185, 129, 0.05));
+        }
+        .marketplace-filters {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 24px;
+        }
+        .filter-chip {
+            padding: 10px 20px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+        .filter-chip:hover, .filter-chip.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+        .marketplace-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            padding: 40px 0;
+        }
+        @media (max-width: 1024px) { .marketplace-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 640px) { .marketplace-grid { grid-template-columns: 1fr; } }
+        .task-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s;
+        }
+        .task-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-4px);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        .task-card-header {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .task-card-logo {
+            width: 48px;
+            height: 48px;
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        .task-card-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .task-card-company {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        .task-card-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin: 16px 0;
+            line-height: 1.6;
+        }
+        .task-card-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 16px 0;
+        }
+        .skill-badge {
+            padding: 4px 10px;
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary-light);
+            border-radius: 6px;
+            font-size: 12px;
+        }
+        .task-card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+        .task-meta {
+            display: flex;
+            gap: 16px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        .task-match-indicator {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px 16px;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 10px;
+        }
+        .match-percent {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--success);
+        }
+        .match-label {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-content">
+                <a href="index.html" class="navbar-logo">
+                    <span class="logo-icon">J</span>
+                    <span class="logo-text">Jeser</span>
+                </a>
+                <div class="navbar-links">
+                    <a href="index.html" class="nav-link">الرئيسية</a>
+                    <a href="marketplace.html" class="nav-link" style="color: var(--primary);">المهام</a>
+                    <a href="login.html" class="nav-link">تسجيل الدخول</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <section class="marketplace-header">
+        <div class="container">
+            <h1 style="font-size: 2.5rem; margin-bottom: 8px;">سوق المهام</h1>
+            <p style="color: var(--text-secondary);">استكشف المهام المتاحة وابدأ رحلتك المهنية</p>
+            
+            <div class="marketplace-filters">
+                <span class="filter-chip active" data-filter="all">الكل</span>
+                <span class="filter-chip" data-filter="design">تصميم</span>
+                <span class="filter-chip" data-filter="development">تطوير</span>
+                <span class="filter-chip" data-filter="marketing">تسويق</span>
+                <span class="filter-chip" data-filter="writing">كتابة</span>
+                <span class="filter-chip" data-filter="data">بيانات</span>
+            </div>
+        </div>
+    </section>
+
+    <section style="padding: 0 0 80px;">
+        <div class="container">
+            <div class="marketplace-grid" id="tasksGrid">
+                <!-- Tasks will be rendered here -->
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p class="footer-copyright">© 2026 Jeser. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script type="module">
+        import { calculateMatch } from './shared/matching-algorithm.js';
+
+        const sampleTasks = [
+            { id: 1, title: 'تصميم واجهة تطبيق موبايل', company: 'تك ورك', category: 'design', budget: 250, duration: '2 أسابيع', skills: ['UI/UX', 'Figma', 'Prototyping'], desc: 'تصميم واجهة مستخدم جذابة لتطبيق توصيل طعام.' },
+            { id: 2, title: 'تطوير واجهة أمامية React', company: 'ستارت أب هب', category: 'development', budget: 400, duration: '3 أسابيع', skills: ['React', 'JavaScript', 'CSS'], desc: 'تطوير واجهة أمامية لتطبيق ويب تفاعلي.' },
+            { id: 3, title: 'تحليل بيانات المبيعات', company: 'داتا أناليتكس', category: 'data', budget: 180, duration: 'أسبوع', skills: ['Python', 'Pandas', 'Data Analysis'], desc: 'تحليل بيانات مبيعات الربع الأخير.' },
+            { id: 4, title: 'كتابة محتوى تسويقي', company: 'ماركت برو', category: 'marketing', budget: 120, duration: 'أسبوع', skills: ['Copywriting', 'Marketing', 'Arabic'], desc: 'كتابة محتوى تسويقي لحملة إعلانية.' },
+            { id: 5, title: 'تطوير تطبيق Flutter', company: 'موبايل تك', category: 'development', budget: 500, duration: '4 أسابيع', skills: ['Flutter', 'Dart', 'Firebase'], desc: 'تطوير تطبيق موبايل لنظام التشغيل.' },
+            { id: 6, title: 'تصميم شعار الشركة', company: 'كريم ستوديو', category: 'design', budget: 150, duration: 'أسبوع', skills: ['Illustrator', 'Logo Design', 'Branding'], desc: 'تصميم شعار احترافي لشركة ناشئة.' }
+        ];
+
+        const studentSkills = ['JavaScript', 'React', 'UI/UX', 'Figma', 'CSS'];
+
+        function renderTasks(filter = 'all') {
+            const grid = document.getElementById('tasksGrid');
+            const filtered = filter === 'all' ? sampleTasks : sampleTasks.filter(t => t.category === filter);
+            
+            grid.innerHTML = filtered.map(task => {
+                const match = calculateMatch(studentSkills, task.skills, 70);
+                return `
+                    <div class="task-card">
+                        <div class="task-card-header">
+                            <div class="task-card-logo">🏢</div>
+                            <div>
+                                <h3 class="task-card-title">${task.title}</h3>
+                                <p class="task-card-company">${task.company}</p>
+                            </div>
+                        </div>
+                        <p class="task-card-desc">${task.desc}</p>
+                        <div class="task-card-skills">
+                            ${task.skills.map(s => `<span class="skill-badge">${s}</span>`).join('')}
+                        </div>
+                        <div class="task-card-footer">
+                            <div class="task-meta">
+                                <span>💰 ${task.budget}$</span>
+                                <span>⏱️ ${task.duration}</span>
+                            </div>
+                            ${match.isEligible ? `
+                                <div class="task-match-indicator">
+                                    <span class="match-percent">${match.matchPercentage}%</span>
+                                    <span class="match-label">تطابق</span>
+                                </div>
+                            ` : ''}
+                        </div>
+                        <a href="login.html" class="btn btn-primary w-full mt-md" style="text-align: center;">تقدم الآن</a>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        document.querySelectorAll('.filter-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+                renderTasks(chip.dataset.filter);
+            });
+        });
+
+        renderTasks();
+    </script>
+</body>
+</html>

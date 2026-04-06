@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول | Jeser</title>
+    
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%236366F1'/><text x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-size='50' font-weight='bold' fill='white'>J</text></svg>">
+    
+    <style>
+        .auth-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-lg);
+            background: var(--bg-primary);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-page::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(ellipse 50% 50% at 20% 20%, rgba(99, 102, 241, 0.15), transparent),
+                radial-gradient(ellipse 50% 50% at 80% 80%, rgba(16, 185, 129, 0.1), transparent);
+            animation: float 15s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(-20px, -20px); }
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 480px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: var(--space-xl);
+        }
+
+        .auth-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-md);
+            margin-bottom: var(--space-lg);
+            text-decoration: none;
+        }
+
+        .auth-logo-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 800;
+            color: white;
+        }
+
+        .auth-logo-text {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .auth-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .auth-tabs {
+            display: flex;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-xl);
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 12px;
+            background: var(--bg-tertiary);
+            border: none;
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .auth-tab:hover {
+            color: var(--text-primary);
+        }
+
+        .auth-tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-md);
+        }
+
+        .password-strength {
+            height: 4px;
+            background: var(--bg-tertiary);
+            border-radius: 2px;
+            margin-top: var(--space-sm);
+            overflow: hidden;
+        }
+
+        .password-strength-bar {
+            height: 100%;
+            border-radius: 2px;
+            transition: all var(--transition-normal);
+        }
+
+        .password-strength-bar.weak { width: 33%; background: var(--error); }
+        .password-strength-bar.medium { width: 66%; background: var(--warning); }
+        .password-strength-bar.strong { width: 100%; background: var(--success); }
+
+        .role-selection {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-md);
+            margin-bottom: var(--space-lg);
+        }
+
+        .role-option {
+            position: relative;
+            padding: var(--space-lg);
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .role-option:hover {
+            border-color: var(--primary-light);
+        }
+
+        .role-option.selected {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .role-option input {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .role-icon {
+            font-size: 2.5rem;
+            margin-bottom: var(--space-sm);
+        }
+
+        .role-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: var(--space-xs);
+        }
+
+        .role-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .skills-multi-select {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-sm);
+            padding: var(--space-md);
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            min-height: 100px;
+        }
+
+        .skills-multi-select .tag {
+            cursor: pointer;
+        }
+
+        .skills-multi-select .tag:hover {
+            border-color: var(--error);
+            color: var(--error);
+        }
+
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            margin: var(--space-lg) 0;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .auth-divider::before,
+        .auth-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border-color);
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: var(--space-lg);
+        }
+
+        .auth-footer a {
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .error-message {
+            padding: 12px 16px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: var(--radius-md);
+            color: var(--error);
+            font-size: 14px;
+            margin-bottom: var(--space-lg);
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+            animation: shake 0.3s ease-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .success-message {
+            padding: 12px 16px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: var(--radius-md);
+            color: var(--success);
+            font-size: 14px;
+            margin-bottom: var(--space-lg);
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        @media (max-width: 480px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .role-selection {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-page">
+        <div class="auth-container">
+            <div class="auth-header">
+                <a href="index.html" class="auth-logo">
+                    <span class="auth-logo-icon">J</span>
+                    <span class="auth-logo-text">Jeser</span>
+                </a>
+            </div>
+
+            <div class="auth-card">
+                <div class="auth-tabs">
+                    <button class="auth-tab active" data-tab="login" data-i18n="auth.loginTitle">تسجيل الدخول</button>
+                    <button class="auth-tab" data-tab="register" data-i18n="auth.registerTitle">إنشاء حساب</button>
+                </div>
+
+                <div class="error-message" id="errorMessage"></div>
+                <div class="success-message" id="successMessage"></div>
+
+                <!-- Login Form -->
+                <form class="auth-form active" id="loginForm">
+                    <div class="form-group">
+                        <label class="form-label" data-i18n="forms.email">البريد الإلكتروني</label>
+                        <input type="email" class="form-input" id="loginEmail" 
+                               placeholder="example@university.edu" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" data-i18n="forms.password">كلمة المرور</label>
+                        <input type="password" class="form-input" id="loginPassword" 
+                               placeholder="••••••••" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-full">
+                        <span data-i18n="nav.login">تسجيل الدخول</span>
+                    </button>
+                </form>
+
+                <!-- Register Form -->
+                <form class="auth-form" id="registerForm">
+                    <div class="form-group">
+                        <label class="form-label" data-i18n="forms.name">الاسم</label>
+                        <input type="text" class="form-input" id="registerName" 
+                               placeholder="أحمد محمد" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" data-i18n="forms.email">البريد الإلكتروني</label>
+                        <input type="email" class="form-input" id="registerEmail" 
+                               placeholder="example@university.edu" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" data-i18n="forms.password">كلمة المرور</label>
+                            <input type="password" class="form-input" id="registerPassword" 
+                                   placeholder="••••••••" required>
+                            <div class="password-strength">
+                                <div class="password-strength-bar" id="passwordStrength"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" data-i18n="forms.confirmPassword">تأكيد كلمة المرور</label>
+                            <input type="password" class="form-input" id="registerConfirmPassword" 
+                                   placeholder="••••••••" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">نوع الحساب</label>
+                        <div class="role-selection">
+                            <label class="role-option selected" data-type="student">
+                                <input type="radio" name="userType" value="student" checked>
+                                <div class="role-icon">🎓</div>
+                                <div class="role-title" data-i18n="auth.studentAccount">حساب طالب</div>
+                                <div class="role-desc">أبحث عن فرص عمل</div>
+                            </label>
+                            <label class="role-option" data-type="business">
+                                <input type="radio" name="userType" value="business">
+                                <div class="role-icon">🏢</div>
+                                <div class="role-title" data-i18n="auth.businessAccount">حساب شركة</div>
+                                <div class="role-desc">أبحث عن مواهب</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Student Fields -->
+                    <div id="studentFields">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" data-i18n="forms.university">الجامعة</label>
+                                <input type="text" class="form-input" id="university" 
+                                       placeholder="الجامعة الأردنية">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" data-i18n="forms.major">التخصص</label>
+                                <input type="text" class="form-input" id="major" 
+                                       placeholder="علوم الحاسوب">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" data-i18n="forms.skills">المهارات</label>
+                            <select class="form-input" id="skillSelect" multiple>
+                                <option value="JavaScript">JavaScript</option>
+                                <option value="React">React</option>
+                                <option value="Python">Python</option>
+                                <option value="UI/UX">UI/UX</option>
+                                <option value="Figma">Figma</option>
+                                <option value="Node.js">Node.js</option>
+                                <option value="MongoDB">MongoDB</option>
+                                <option value="Git">Git</option>
+                                <option value="AWS">AWS</option>
+                                <option value="Docker">Docker</option>
+                            </select>
+                            <div class="skills-multi-select" id="selectedSkills"></div>
+                        </div>
+                    </div>
+
+                    <!-- Business Fields -->
+                    <div id="businessFields" style="display: none;">
+                        <div class="form-group">
+                            <label class="form-label" data-i18n="forms.companyName">اسم الشركة</label>
+                            <input type="text" class="form-input" id="companyName" 
+                                   placeholder="شركة التقنية المتقدمة">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" data-i18n="forms.industry">المجال</label>
+                            <select class="form-input" id="industry">
+                                <option value="">اختر المجال</option>
+                                <option value="technology">تكنولوجيا المعلومات</option>
+                                <option value="marketing">التسويق والإعلان</option>
+                                <option value="finance">المالية والتمويل</option>
+                                <option value="ecommerce">التجارة الإلكترونية</option>
+                                <option value="education">التعليم</option>
+                                <option value="other">أخرى</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-full">
+                        <span data-i18n="auth.registerTitle">إنشاء حساب</span>
+                    </button>
+                </form>
+
+                <div class="auth-footer">
+                    <p id="authFooterText">
+                        <span data-i18n="auth.noAccount">ليس لديك حساب؟</span>
+                        <a href="#" id="toggleAuth" data-i18n="nav.register">سجل الآن</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import authHandler from './shared/auth-handler.js';
+        import i18n from './js/i18n.js';
+        import { showToast, showLoading } from './shared/ui.js';
+
+        // Check URL params for pre-selected type
+        const urlParams = new URLSearchParams(window.location.search);
+        const preselectedType = urlParams.get('type');
+
+        // Initialize
+        document.documentElement.lang = i18n.getLang();
+        document.documentElement.dir = i18n.getDirection();
+        document.body.classList.toggle('rtl', i18n.getLang() === 'ar');
+        i18n.updatePage();
+
+        // Tab switching
+        const tabs = document.querySelectorAll('.auth-tab');
+        const forms = document.querySelectorAll('.auth-form');
+        const authFooter = document.getElementById('authFooterText');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const targetForm = tab.dataset.tab;
+                
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                forms.forEach(f => f.classList.remove('active'));
+                document.getElementById(`${targetForm}Form`).classList.add('active');
+                
+                if (targetForm === 'login') {
+                    authFooter.innerHTML = `
+                        <span data-i18n="auth.noAccount">ليس لديك حساب؟</span>
+                        <a href="#" id="toggleAuth" data-i18n="nav.register">سجل الآن</a>
+                    `;
+                } else {
+                    authFooter.innerHTML = `
+                        <span data-i18n="auth.haveAccount">لديك حساب بالفعل؟</span>
+                        <a href="#" id="toggleAuth" data-i18n="nav.login">سجل دخولك</a>
+                    `;
+                }
+                bindToggleLink();
+            });
+        });
+
+        function bindToggleLink() {
+            document.getElementById('toggleAuth')?.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetTab = tabs[0].classList.contains('active') ? tabs[1] : tabs[0];
+                targetTab.click();
+            });
+        }
+        bindToggleLink();
+
+        // Role selection
+        const roleOptions = document.querySelectorAll('.role-option');
+        roleOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                roleOptions.forEach(o => o.classList.remove('selected'));
+                option.classList.add('selected');
+                updateFieldsVisibility(option.dataset.type);
+            });
+        });
+
+        function updateFieldsVisibility(type) {
+            const studentFields = document.getElementById('studentFields');
+            const businessFields = document.getElementById('businessFields');
+            
+            if (type === 'student') {
+                studentFields.style.display = 'block';
+                businessFields.style.display = 'none';
+            } else {
+                studentFields.style.display = 'none';
+                businessFields.style.display = 'block';
+            }
+        }
+
+        // Pre-select type from URL
+        if (preselectedType) {
+            const targetTab = preselectedType === 'business' ? tabs[1] : tabs[0];
+            targetTab.click();
+            
+            roleOptions.forEach(o => {
+                o.classList.remove('selected');
+                if (o.dataset.type === preselectedType) {
+                    o.classList.add('selected');
+                    updateFieldsVisibility(preselectedType);
+                }
+            });
+        }
+
+        // Password strength indicator
+        const passwordInput = document.getElementById('registerPassword');
+        const strengthBar = document.getElementById('passwordStrength');
+
+        passwordInput.addEventListener('input', () => {
+            const password = passwordInput.value;
+            let strength = 0;
+            
+            if (password.length >= 8) strength++;
+            if (/[a-z]/.test(password)) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            
+            strengthBar.className = 'password-strength-bar';
+            if (strength <= 1) strengthBar.classList.add('weak');
+            else if (strength <= 3) strengthBar.classList.add('medium');
+            else strengthBar.classList.add('strong');
+        });
+
+        // Skills multi-select
+        const skillSelect = document.getElementById('skillSelect');
+        const selectedSkillsContainer = document.getElementById('selectedSkills');
+        let selectedSkills = [];
+
+        skillSelect.addEventListener('change', () => {
+            const options = Array.from(skillSelect.selectedOptions);
+            selectedSkills = options.map(opt => opt.value);
+            renderSelectedSkills();
+        });
+
+        function renderSelectedSkills() {
+            selectedSkillsContainer.innerHTML = selectedSkills.map(skill => `
+                <span class="tag" data-skill="${skill}">
+                    ${skill}
+                    <span style="cursor:pointer; margin-right: 4px;" onclick="this.parentElement.remove(); removeSkill('${skill}')">×</span>
+                </span>
+            `).join('');
+        }
+
+        window.removeSkill = function(skill) {
+            selectedSkills = selectedSkills.filter(s => s !== skill);
+            Array.from(skillSelect.options).forEach(opt => {
+                if (opt.value === skill) opt.selected = false;
+            });
+        };
+
+        // Login form
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const errorMsg = document.getElementById('errorMessage');
+            const successMsg = document.getElementById('successMessage');
+            
+            errorMsg.classList.remove('show');
+            successMsg.classList.remove('show');
+            
+            try {
+                showLoading(true, 'جاري التحقق...');
+                const user = await authHandler.login(email, password);
+                showLoading(false);
+                
+                successMsg.textContent = 'تم تسجيل الدخول بنجاح!';
+                successMsg.classList.add('show');
+                
+                setTimeout(() => {
+                    if (user.type === 'student') {
+                        window.location.href = 'student-dashboard.html';
+                    } else {
+                        window.location.href = 'business-dashboard.html';
+                    }
+                }, 1000);
+            } catch (error) {
+                showLoading(false);
+                errorMsg.textContent = error.message;
+                errorMsg.classList.add('show');
+            }
+        });
+
+        // Register form
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+            const userType = document.querySelector('.role-option.selected').dataset.type;
+            const errorMsg = document.getElementById('errorMessage');
+            const successMsg = document.getElementById('successMessage');
+            
+            errorMsg.classList.remove('show');
+            successMsg.classList.remove('show');
+            
+            // Validation
+            if (password !== confirmPassword) {
+                errorMsg.textContent = 'كلمات المرور غير متطابقة';
+                errorMsg.classList.add('show');
+                return;
+            }
+            
+            const passwordValidation = authHandler.validatePassword(password);
+            if (!passwordValidation.isValid) {
+                errorMsg.textContent = passwordValidation.errors.join('\n');
+                errorMsg.classList.add('show');
+                return;
+            }
+            
+            // Collect user data
+            const userData = {
+                type: userType,
+                name
+            };
+            
+            if (userType === 'student') {
+                userData.university = document.getElementById('university').value;
+                userData.major = document.getElementById('major').value;
+                userData.skills = selectedSkills;
+            } else {
+                userData.companyName = document.getElementById('companyName').value;
+                userData.industry = document.getElementById('industry').value;
+            }
+            
+            try {
+                showLoading(true, 'جاري إنشاء الحساب...');
+                await authHandler.register(email, password, userData);
+                showLoading(false);
+                
+                successMsg.textContent = 'تم إنشاء الحساب بنجاح!';
+                successMsg.classList.add('show');
+                
+                setTimeout(() => {
+                    if (userType === 'student') {
+                        window.location.href = 'student-dashboard.html';
+                    } else {
+                        window.location.href = 'business-dashboard.html';
+                    }
+                }, 1000);
+            } catch (error) {
+                showLoading(false);
+                errorMsg.textContent = error.message;
+                errorMsg.classList.add('show');
+            }
+        });
+
+        // Check if already logged in
+        const currentUser = authHandler.getCurrentUser();
+        if (currentUser) {
+            if (currentUser.type === 'student') {
+                window.location.href = 'student-dashboard.html';
+            } else {
+                window.location.href = 'business-dashboard.html';
+            }
+        }
+
+        i18n.updatePage();
+    </script>
+</body>
+</html>

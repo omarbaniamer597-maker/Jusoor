@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>من نحن | Jeser</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/landing.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%236366F1'/><text x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-size='50' font-weight='bold' fill='white'>J</text></svg>">
+    <style>
+        .about-hero {
+            padding: 80px 0;
+            text-align: center;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(16, 185, 129, 0.05));
+        }
+        .about-content {
+            padding: 80px 0;
+        }
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+        @media (max-width: 768px) {
+            .about-grid { grid-template-columns: 1fr; }
+        }
+        .about-text h2 {
+            font-size: 2rem;
+            margin-bottom: 24px;
+        }
+        .about-text p {
+            font-size: 16px;
+            line-height: 1.8;
+            color: var(--text-secondary);
+        }
+        .about-image {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 24px;
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+        }
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+            margin-top: 48px;
+        }
+        @media (max-width: 768px) {
+            .team-grid { grid-template-columns: 1fr; }
+        }
+        .team-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 32px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        .team-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-4px);
+        }
+        .team-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 700;
+            color: white;
+        }
+        .team-name {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .team-role {
+            font-size: 14px;
+            color: var(--primary-light);
+            margin-bottom: 12px;
+        }
+        .team-bio {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-content">
+                <a href="index.html" class="navbar-logo">
+                    <span class="logo-icon">J</span>
+                    <span class="logo-text">Jeser</span>
+                </a>
+                <div class="navbar-links">
+                    <a href="index.html" class="nav-link">الرئيسية</a>
+                    <a href="marketplace.html" class="nav-link">المهام</a>
+                    <a href="about.html" class="nav-link" style="color: var(--primary);">من نحن</a>
+                    <a href="login.html" class="btn btn-primary">تسجيل الدخول</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <section class="about-hero">
+        <div class="container">
+            <h1 style="font-size: 3rem; margin-bottom: 16px;">من نحن</h1>
+            <p style="font-size: 1.25rem; color: var(--text-secondary); max-width: 600px; margin: 0 auto;">
+                نحن نبني الجسر بين طموح الشباب وسوق العمل
+            </p>
+        </div>
+    </section>
+
+    <section class="about-content">
+        <div class="container">
+            <div class="about-grid">
+                <div class="about-text">
+                    <h2>رؤيتنا</h2>
+                    <p>
+                        نؤمن بأن كل طالب يستحق فرصة لبناء مساره المهني حتى قبل التخرج. 
+                        منصة Jeser تربط المواهب الطموحة بالشركات الناشئة التي تحتاج إلى دعم عملي 
+                       sans إنفاق ميزانيات ضخمة على التوظيف.
+                    </p>
+                    <h2 style="margin-top: 32px;">مهمتنا</h2>
+                    <p>
+                        توفير فرص عمل قصيرة ومرنة للطلاب تمكّنهم من:
+                        <br>• بناء بورتفوليو مهني حقيقي
+                        <br>• اكتساب خبرة عملية قبل التخرج
+                        <br>• تحقيق دخل إضافي أثناء الدراسة
+                        <br>• بناء شبكة علاقات مهنية
+                    </p>
+                </div>
+                <div class="about-image">🌉</div>
+            </div>
+        </div>
+    </section>
+
+    <section style="padding: 80px 0; background: var(--bg-secondary);">
+        <div class="container">
+            <h2 style="text-align: center; font-size: 2rem; margin-bottom: 48px;">فريقنا</h2>
+            <div class="team-grid">
+                <div class="team-card">
+                    <div class="team-avatar">م</div>
+                    <h3 class="team-name">محمود أحمد</h3>
+                    <p class="team-role">المؤسس والرئيس التنفيذي</p>
+                    <p class="team-bio">خبرة 10 سنوات في ريادة الأعمال وتقنية المعلومات</p>
+                </div>
+                <div class="team-card">
+                    <div class="team-avatar">س</div>
+                    <h3 class="team-name">سارة الخالدي</h3>
+                    <p class="team-role">الرئيسة التقنية</p>
+                    <p class="team-bio">مهندسة برمجيات سابقة في Google</p>
+                </div>
+                <div class="team-card">
+                    <div class="team-avatar">ن</div>
+                    <h3 class="team-name">نورة الشمري</h3>
+                    <p class="team-role">مديرة العمليات</p>
+                    <p class="team-bio">متخصصة في إدارة المنتجات والنمو</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta">
+        <div class="container">
+            <div class="cta-box">
+                <div class="cta-content">
+                    <h2 class="cta-title">انضم إلينا اليوم</h2>
+                    <p class="cta-desc">ابدأ رحلتك المهنية مع Jeser</p>
+                    <div class="cta-buttons">
+                        <a href="login.html?type=student" class="btn btn-white">سجل كطالب</a>
+                        <a href="login.html?type=business" class="btn btn-outline-white">سجل كشركة</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p class="footer-copyright">© 2026 Jeser. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
